@@ -40,18 +40,27 @@
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
+    {%- liquid
+      assign seo_title = page_title
+      if request.page_type == 'metaobject' and metaobject.system.type == 'ssms_instructor'
+        capture seo_title
+          render 'instructor-seo-title', instructor: metaobject
+        endcapture
+        assign seo_title = seo_title | strip | default: page_title
+      endif
+    -%}
     <title>
-      {{ page_title }}
+      {{ seo_title }}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
       {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-      {%- unless page_title contains 'SSnow' or page_title contains shop.name %} &ndash; SSnow{% endunless -%}
+      {%- unless seo_title contains 'SSnow' or seo_title contains shop.name %} &ndash; SSnow{% endunless -%}
     </title>
 
     {% if page_description %}
       <meta name="description" content="{{ page_description | escape }}">
     {% endif %}
 
-    {% render 'meta-tags' %}
+    {% render 'meta-tags', seo_title: seo_title %}
 
     <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
