@@ -140,6 +140,14 @@
       "add_to_registration": "Add to registration",
       "contact_to_book": "Contact us to book",
       "reserve_seat": "Reserve seat",
+      "contact_box": {
+        "heading_lesson": "After purchase, contact us to schedule your lessons",
+        "heading_general": "Questions? Contact us",
+        "wechat": "WeChat",
+        "copy": "Copy",
+        "chat": "Chat",
+        "copied": "Copied"
+      },
       "join_membership": "Join now",
       "choose_options": "Choose options",
       "choose_product_options": "Choose options for {{ product_name }}",

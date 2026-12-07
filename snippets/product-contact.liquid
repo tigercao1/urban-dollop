@@ -1,0 +1,176 @@
+{% comment %}
+  Contact box under the product description, on every product page.
+  - Lesson/camp products (type "Professional services"): "Contact us after purchase to schedule your lessons".
+  - Everything else (bus, membership, gear, events): "Questions? Contact us".
+  - WeChat: tap to copy the ID. WhatsApp: opens a chat (wa.me) and copies the number.
+  Usage: {% render 'product-contact', product: product %}
+{% endcomment %}
+{%- liquid
+  assign wechat_id = 'ssnowclub'
+  assign whatsapp = '+1 (647) 806-9895'
+  assign wa_digits = '16478069895'
+  if product.type == 'Professional services'
+    assign heading = 'products.product.contact_box.heading_lesson' | t
+  else
+    assign heading = 'products.product.contact_box.heading_general' | t
+  endif
+  assign copied_label = 'products.product.contact_box.copied' | t
+-%}
+<div class="product-contact" data-copied-label="{{ copied_label | escape }}">
+  <p class="product-contact__heading">{{ heading }}</p>
+  <ul class="product-contact__list list-unstyled" role="list">
+    <li>
+      <button type="button" class="product-contact__item" data-copy="{{ wechat_id }}">
+        <span class="product-contact__icon product-contact__icon--wechat">{%- render 'icon-contact', name: 'wechat' -%}</span>
+        <span class="product-contact__text">
+          <span class="product-contact__label">{{ 'products.product.contact_box.wechat' | t }}</span>
+          <span class="product-contact__value">{{ wechat_id }}</span>
+        </span>
+        <span class="product-contact__action" data-default="{{ 'products.product.contact_box.copy' | t | escape }}">
+          {{- 'products.product.contact_box.copy' | t -}}
+        </span>
+      </button>
+    </li>
+    <li>
+      <a
+        href="https://wa.me/{{ wa_digits }}"
+        class="product-contact__item"
+        target="_blank"
+        rel="noopener"
+        data-copy="{{ whatsapp }}"
+      >
+        <span class="product-contact__icon product-contact__icon--whatsapp">{%- render 'icon-contact', name: 'whatsapp' -%}</span>
+        <span class="product-contact__text">
+          <span class="product-contact__label">WhatsApp</span>
+          <span class="product-contact__value">{{ whatsapp }}</span>
+        </span>
+        <span class="product-contact__action" data-default="{{ 'products.product.contact_box.chat' | t | escape }}">
+          {{- 'products.product.contact_box.chat' | t -}}
+        </span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<style>
+  .product-contact {
+    margin: 2rem 0;
+    padding: 1.6rem 1.8rem;
+    border-radius: 1.4rem;
+    border: 0.1rem solid rgba(var(--color-foreground), 0.12);
+    background: rgba(var(--color-foreground), 0.03);
+  }
+  .product-contact__heading {
+    margin: 0 0 1.2rem;
+    font-weight: 600;
+    font-size: 1.6rem;
+    line-height: 1.4;
+  }
+  .product-contact__list {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+  }
+  .product-contact__item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 1rem 1.2rem;
+    border-radius: 1rem;
+    border: 0.1rem solid rgba(var(--color-foreground), 0.1);
+    background: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+    font: inherit;
+    font-size: 1.5rem;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .product-contact__item:hover {
+    border-color: rgba(var(--color-foreground), 0.3);
+  }
+  .product-contact__icon {
+    display: inline-flex;
+    flex: none;
+    width: 3.2rem;
+    height: 3.2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+  }
+  .product-contact__icon .icon {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+  .product-contact__icon--wechat { background: #07c160; }
+  .product-contact__icon--whatsapp { background: #25d366; }
+  .product-contact__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .product-contact__label {
+    font-size: 1.25rem;
+    color: rgba(var(--color-foreground), 0.65);
+  }
+  .product-contact__value {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .product-contact__action {
+    margin-left: auto;
+    padding-left: 0.8rem;
+    flex: none;
+    font-size: 1.3rem;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+  .product-contact__item.is-copied .product-contact__action {
+    color: #07a050;
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  (() => {
+    if (window.productContactInit) return;
+    window.productContactInit = true;
+
+    const copyText = async (text) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      }
+    };
+
+    document.addEventListener('click', async (event) => {
+      const item = event.target.closest('.product-contact [data-copy]');
+      if (!item) return;
+      // The WhatsApp link still opens; copying happens alongside.
+      if (!(await copyText(item.dataset.copy))) return;
+      const action = item.querySelector('.product-contact__action');
+      const box = item.closest('.product-contact');
+      action.textContent = box.dataset.copiedLabel;
+      item.classList.add('is-copied');
+      clearTimeout(item._copiedTimer);
+      item._copiedTimer = setTimeout(() => {
+        item.classList.remove('is-copied');
+        action.textContent = action.dataset.default;
+      }, 2000);
+    });
+  })();
+</script>
