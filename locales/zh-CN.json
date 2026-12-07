@@ -140,6 +140,14 @@
       "add_to_registration": "加入报名清单",
       "contact_to_book": "请联系我们购买",
       "reserve_seat": "预订座位",
+      "contact_box": {
+        "heading_lesson": "购买后请联系我们安排课程",
+        "heading_general": "有问题请联系我们",
+        "wechat": "微信",
+        "copy": "复制",
+        "chat": "发消息",
+        "copied": "已复制"
+      },
       "join_membership": "加入会员",
       "description": "描述",
       "on_sale": "促销",
