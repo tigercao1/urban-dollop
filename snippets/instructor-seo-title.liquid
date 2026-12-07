@@ -1,0 +1,111 @@
+{%- comment -%}
+  SEO title for instructor profile pages (metaobject ssms_instructor, /pages/our-team/<handle>).
+  Built from the SSMS-synced fields, which are not edited here:
+    certification, e.g. "CSIA Level 3, Ski Trainer Level 1, CASI Level 2"
+    type: 双板 / 单板 / 双板 | 单板
+  Uses the highest CSIA (ski) and CASI (snowboard) instructor level. Park, Carving and Trainer
+  certificates are skipped. A "Partial" level is shown as e.g. "三级（部分通过）" / "Level 3 (Partial)";
+  a full certificate at the same level wins.
+  zh: Elaine – CSIA 二级双板教练 | SSnow 多伦多滑雪私教
+  en: Elaine – CSIA Level 2 Ski Instructor in Toronto | SSnow
+{%- endcomment -%}
+{%- liquid
+  assign name = instructor.name.value | strip
+  assign cert = instructor.certification.value | default: ''
+  assign kind = instructor.type.value | default: ''
+  assign ski_score = 0
+  assign board_score = 0
+  assign tokens = cert | split: ','
+  for raw in tokens
+    assign token = raw | strip
+    if token contains 'Park' or token contains 'Trainer' or token contains 'Carving'
+      continue
+    endif
+    assign level = token | remove: 'CSIA' | remove: 'CASI' | remove: 'Level' | remove: 'Partial' | strip | plus: 0
+    comment
+      score = level * 2, minus 1 for Partial, so a full level beats a partial one at the same level.
+    endcomment
+    assign score = level | times: 2
+    if token contains 'Partial'
+      assign score = score | minus: 1
+    endif
+    if token contains 'CSIA' and score > ski_score
+      assign ski_score = score
+    elsif token contains 'CASI' and score > board_score
+      assign board_score = score
+    endif
+  endfor
+  assign ski_level = ski_score | plus: 1 | divided_by: 2
+  assign board_level = board_score | plus: 1 | divided_by: 2
+  assign ski_partial = ski_score | modulo: 2
+  assign board_partial = board_score | modulo: 2
+
+  assign teaches_ski = false
+  assign teaches_board = false
+  if kind contains '双板'
+    assign teaches_ski = true
+  endif
+  if kind contains '单板'
+    assign teaches_board = true
+  endif
+  if teaches_ski == false and teaches_board == false
+    if ski_level > 0
+      assign teaches_ski = true
+    endif
+    if board_level > 0
+      assign teaches_board = true
+    endif
+  endif
+  if ski_level == 0
+    assign teaches_ski = false
+  endif
+  if board_level == 0
+    assign teaches_board = false
+  endif
+
+  assign zh_nums = '零,一,二,三,四' | split: ','
+  assign is_en = false
+  if request.locale.iso_code == 'en'
+    assign is_en = true
+  endif
+
+  if is_en
+    assign ski_lv = 'Level ' | append: ski_level
+    if ski_partial == 1
+      assign ski_lv = ski_lv | append: ' (Partial)'
+    endif
+    assign board_lv = 'Level ' | append: board_level
+    if board_partial == 1
+      assign board_lv = board_lv | append: ' (Partial)'
+    endif
+    if teaches_ski and teaches_board
+      assign role = 'CSIA ' | append: ski_lv | append: ' Ski & CASI ' | append: board_lv | append: ' Snowboard Instructor'
+    elsif teaches_ski
+      assign role = 'CSIA ' | append: ski_lv | append: ' Ski Instructor'
+    elsif teaches_board
+      assign role = 'CASI ' | append: board_lv | append: ' Snowboard Instructor'
+    else
+      assign role = 'Ski & Snowboard Instructor'
+    endif
+    echo name | append: ' – ' | append: role | append: ' in Toronto | SSnow'
+  else
+    assign ski_lv = zh_nums[ski_level] | append: '级'
+    if ski_partial == 1
+      assign ski_lv = ski_lv | append: '（部分通过）'
+    endif
+    assign board_lv = zh_nums[board_level] | append: '级'
+    if board_partial == 1
+      assign board_lv = board_lv | append: '（部分通过）'
+    endif
+    if teaches_ski and teaches_board
+      assign role = 'CSIA ' | append: ski_lv | append: '双板 · CASI ' | append: board_lv | append: '单板教练'
+    elsif teaches_ski
+      assign role = 'CSIA ' | append: ski_lv | append: '双板教练'
+    elsif teaches_board
+      assign role = 'CASI ' | append: board_lv | append: '单板教练'
+    else
+      assign role = '单板双板教练'
+    endif
+    echo name | append: ' – ' | append: role | append: ' | SSnow 多伦多滑雪私教'
+  endif
+-%}
